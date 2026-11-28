@@ -4,13 +4,17 @@ export const AVISO_MEDICO_PADRAO =
   "Importante: esta sugestão é apenas uma orientação inicial de pré-triagem e não substitui uma avaliação médica presencial ou profissional.";
 
 const MODELO_PADRAO = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const TIMEOUT_GEMINI_MS = 20000;
 
 const criarClienteGemini = () => {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     return null;
   }
-  return new GoogleGenAI({ apiKey });
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: { timeout: TIMEOUT_GEMINI_MS },
+  });
 };
 
 export const gerarMensagemBoasVindas = () =>

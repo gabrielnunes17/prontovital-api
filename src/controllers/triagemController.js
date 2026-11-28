@@ -228,6 +228,47 @@ export const iniciarTriagem = async (req, res) => {
   }
 };
 
+export const cancelarTriagem = async (req, res) => {
+  try {
+    const { id_triagem } = req.params;
+    if (!/^\d+$/.test(String(id_triagem))) {
+      return res
+        .status(400)
+        .json({ erro: "Informe um id_triagem numérico válido." });
+    }
+
+    const triagem = await Triagem.findByPk(id_triagem);
+    if (!triagem) {
+      return res.status(404).json({ erro: "Pré-triagem não encontrada." });
+    }
+
+    if (
+      req.usuario.perfil !== "admin" &&
+      String(triagem.id_paciente) !== String(req.usuario.id_paciente)
+    ) {
+      return res.status(403).json({
+        erro: "Acesso negado. Você só pode cancelar suas próprias pré-triagens.",
+      });
+    }
+
+    if (triagem.status === "em_andamento") {
+      await triagem.update({ status: "cancelada" });
+    } else if (triagem.status !== "cancelada") {
+      return res.status(400).json({
+        erro: `Esta pré-triagem já está com status '${triagem.status}' e não pode ser cancelada.`,
+      });
+    }
+
+    const triagemCancelada = await carregarTriagemCompleta(id_triagem);
+    return res.status(200).json(formatarTriagemResposta(triagemCancelada));
+  } catch (error) {
+    console.error("Erro ao cancelar pré-triagem:", error);
+    return res
+      .status(500)
+      .json({ erro: "Erro interno ao cancelar a pré-triagem." });
+  }
+};
+
 export const enviarMensagemTriagem = async (req, res) => {
   try {
     const { id_triagem } = req.params;

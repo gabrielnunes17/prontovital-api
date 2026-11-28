@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  cancelarTriagem,
   consultarTriagemPorId,
   enviarMensagemTriagem,
   iniciarTriagem,
@@ -98,6 +99,31 @@ router.get(
   verificarToken,
   autorizar(["paciente", "admin"]),
   consultarTriagemPorId,
+);
+
+/**
+ * @swagger
+ * /triagens/{id_triagem}/cancelar:
+ *   post:
+ *     summary: Cancela uma pré-triagem em andamento
+ *     description: "Perfis autorizados: paciente, admin. O histórico da conversa é mantido."
+ *     parameters:
+ *       - in: path
+ *         name: id_triagem
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Pré-triagem cancelada
+ *       404:
+ *         description: Pré-triagem não encontrada
+ */
+router.post(
+  "/:id_triagem/cancelar",
+  verificarToken,
+  autorizar(["paciente", "admin"]),
+  cancelarTriagem,
 );
 
 /**

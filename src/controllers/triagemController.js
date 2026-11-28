@@ -11,6 +11,9 @@ import {
   verificarStatusIA,
 } from "../services/triagemIAService.js";
 
+const MENSAGEM_ALERTA_EMERGENCIA =
+  "Sinais de emergência foram identificados e a pré-triagem foi encerrada. Procure atendimento em uma UPA ou pronto-socorro imediatamente. Se necessário, ligue para o SAMU pelo 192. Não aguarde uma resposta por este chat.";
+
 const formatarEspecialidades = (especialidades = []) =>
   especialidades
     .map((esp) => ({
@@ -100,6 +103,9 @@ const executarTurnoTriagem = async ({ triagem, historico, textoMensagem }) => {
     novaMensagem: textoMensagem,
     especialidadesAtivas,
   });
+  const mensagemChatbot = analise.alerta_emergencia
+    ? MENSAGEM_ALERTA_EMERGENCIA
+    : analise.mensagem_chatbot;
 
   await sequelize.transaction(async (transaction) => {
     await TriagemMensagem.create(
@@ -115,7 +121,7 @@ const executarTurnoTriagem = async ({ triagem, historico, textoMensagem }) => {
       {
         id_triagem: triagem.id_triagem,
         remetente: "assistente",
-        conteudo: analise.mensagem_chatbot,
+        conteudo: mensagemChatbot,
       },
       { transaction },
     );
@@ -127,8 +133,11 @@ const executarTurnoTriagem = async ({ triagem, historico, textoMensagem }) => {
       alerta_emergencia: analise.alerta_emergencia,
     };
 
-    if (analise.triagem_concluida) {
+    if (analise.triagem_concluida || analise.alerta_emergencia) {
       atualizacao.status = "concluida";
+    }
+
+    if (analise.triagem_concluida) {
       atualizacao.resumo_ia = analise.resumo_ia;
       atualizacao.orientacao_inicial =
         analise.aviso_medico || AVISO_MEDICO_PADRAO;
@@ -159,7 +168,7 @@ const executarTurnoTriagem = async ({ triagem, historico, textoMensagem }) => {
   return formatarTriagemResposta(triagemAtualizada, {
     campos_faltantes: analise.campos_faltantes,
     especialidades_sugeridas: analise.especialidades_sugeridas,
-    resposta: analise.mensagem_chatbot,
+    resposta: mensagemChatbot,
     origem_analise: analise.origem_analise,
   });
 };
@@ -296,6 +305,12 @@ export const enviarMensagemTriagem = async (req, res) => {
     ) {
       return res.status(403).json({
         erro: "Acesso negado. Você só pode interagir com suas próprias pré-triagens.",
+      });
+    }
+
+    if (triagem.alerta_emergencia) {
+      return res.status(400).json({
+        erro: "Esta pré-triagem foi encerrada devido a um alerta de emergência.",
       });
     }
 

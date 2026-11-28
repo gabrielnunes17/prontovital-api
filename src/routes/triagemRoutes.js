@@ -107,6 +107,7 @@ router.get(
  *   post:
  *     summary: Cancela uma pré-triagem em andamento
  *     description: "Perfis autorizados: paciente, admin. O histórico da conversa é mantido."
+ *     tags: [Triagens]
  *     parameters:
  *       - in: path
  *         name: id_triagem

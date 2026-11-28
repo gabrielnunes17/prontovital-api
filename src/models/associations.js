@@ -8,6 +8,9 @@ import { Especialidade } from "./Especialidade.js";
 import { Agendamento } from "./Agendamento.js";
 import { RefreshToken } from "./RefreshToken.js";
 import { Dispositivo } from "./Dispositivo.js";
+import { Triagem } from "./Triagem.js";
+import { TriagemMensagem } from "./TriagemMensagem.js";
+import { TriagemEspecialidade } from "./TriagemEspecialidade.js";
 
 export function initAssociations() {
   // Relacionamento User e Clinica
@@ -149,5 +152,41 @@ export function initAssociations() {
   Dispositivo.belongsTo(User, {
     foreignKey: "id_user",
     targetKey: "id_user",
+  });
+
+  // Relacionamento Paciente e Triagem
+  Paciente.hasMany(Triagem, {
+    foreignKey: "id_paciente",
+    sourceKey: "id_paciente",
+    onDelete: "CASCADE",
+    onUpdate: "CASCADE",
+  });
+  Triagem.belongsTo(Paciente, {
+    foreignKey: "id_paciente",
+    targetKey: "id_paciente",
+  });
+
+  // Relacionamento Triagem e TriagemMensagem
+  Triagem.hasMany(TriagemMensagem, {
+    foreignKey: "id_triagem",
+    sourceKey: "id_triagem",
+    onDelete: "CASCADE",
+    onUpdate: "CASCADE",
+  });
+  TriagemMensagem.belongsTo(Triagem, {
+    foreignKey: "id_triagem",
+    targetKey: "id_triagem",
+  });
+
+  // Relacionamento Triagem e Especialidade (N:N)
+  Triagem.belongsToMany(Especialidade, {
+    through: TriagemEspecialidade,
+    foreignKey: "id_triagem",
+    otherKey: "id_especialidade",
+  });
+  Especialidade.belongsToMany(Triagem, {
+    through: TriagemEspecialidade,
+    foreignKey: "id_especialidade",
+    otherKey: "id_triagem",
   });
 }

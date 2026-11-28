@@ -8,6 +8,7 @@ import {
   consultarPacientePorId,
   consultarPacientes,
 } from "../controllers/pacienteController.js";
+import { consultarTriagensPorPaciente } from "../controllers/triagemController.js";
 
 const router = Router();
 
@@ -207,6 +208,30 @@ router.patch(
   verificarToken,
   autorizar(["paciente", "admin", "clinica"]),
   cancelarAgendamento,
+);
+
+/**
+ * @swagger
+ * /pacientes/{id_paciente}/triagens:
+ *   get:
+ *     summary: Lista as pré-triagens vinculadas a um paciente
+ *     description: "Perfis autorizados: paciente, admin."
+ *     tags: [Pacientes, Triagens]
+ *     parameters:
+ *       - in: path
+ *         name: id_paciente
+ *         schema:
+ *           type: integer
+ *         required: true
+ *     responses:
+ *       200:
+ *         description: Histórico de pré-triagens do paciente
+ */
+router.get(
+  "/:id_paciente/triagens",
+  verificarToken,
+  autorizar(["paciente", "admin"]),
+  consultarTriagensPorPaciente,
 );
 
 export default router;

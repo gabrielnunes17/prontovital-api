@@ -10,6 +10,7 @@ import profissionalRoutes from "./routes/profissionalRoutes.js";
 import especialidadeRoutes from "./routes/especialidadeRoutes.js";
 import dispositivoRoutes from "./routes/dispositivoRoutes.js";
 import agendamentoRoutes from "./routes/agendamentoRoutes.js";
+import triagemRoutes from "./routes/triagemRoutes.js";
 import { setupSwagger } from "./swagger.js";
 
 import { iniciarJobLembretes } from "./jobs/lembreteAgendamentoJob.js";
@@ -29,6 +30,7 @@ app.use("/profissionais", profissionalRoutes);
 app.use("/especialidades", especialidadeRoutes);
 app.use("/dispositivos", dispositivoRoutes);
 app.use("/agendamentos", agendamentoRoutes);
+app.use("/triagens", triagemRoutes);
 
 try {
   await conectarESincronizar();

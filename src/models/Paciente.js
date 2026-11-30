@@ -24,7 +24,7 @@ export const Paciente = sequelize.define(
     },
     observacoes: {
       type: DataTypes.TEXT,
-      allowNull: false,
+      allowNull: true,
     },
     id_user: {
       type: DataTypes.BIGINT,
